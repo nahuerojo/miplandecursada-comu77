@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planes para terminar la carrera al tiempo que necesités</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── DARK THEME (default) ── */
+  [data-theme="dark"] {
+    --bg: #08090d;
+    --s1: #0f1118;
+    --s2: #161820;
+    --s3: #1d2030;
+    --border: #252838;
+    --text: #dde1f0;
+    --muted: #5c6080;
+    --subtle: #8890b0;
+    --hero-bg1: #08090d;
+    --hero-bg2: #0c0f1f;
+    --subjects-bg: #06070c;
+    --day-header-bg: #0d0f1a;
+    --day-block-bg: #0f1118;
+    --toggle-bg: #1d2030;
+    --toggle-border: #252838;
+    --toggle-icon: #8890b0;
+    --view-btn-bg: #1d2030;
+    --view-btn-border: #252838;
+    --view-btn-color: #8890b0;
+    --view-btn-active-bg: #2a2d45;
+    --view-btn-active-color: #a78bfa;
+    --view-btn-active-border: #6c71f040;
+  }
+
+  /* ── LIGHT THEME ── */
+  [data-theme="light"] {
+    --bg: #f4f5f9;
+    --s1: #ffffff;
+    --s2: #eef0f7;
+    --s3: #e4e7f2;
+    --border: #d0d4e8;
+    --text: #1a1d2e;
+    --muted: #7c84a8;
+    --subtle: #5a6080;
+    --hero-bg1: #eef0f7;
+    --hero-bg2: #e6eaf8;
+    --subjects-bg: #f8f9fc;
+    --day-header-bg: #eef0f7;
+    --day-block-bg: #ffffff;
+    --toggle-bg: #ffffff;
+    --toggle-border: #d0d4e8;
+    --toggle-icon: #5a6080;
+    --view-btn-bg: #ffffff;
+    --view-btn-border: #d0d4e8;
+    --view-btn-color: #5a6080;
+    --view-btn-active-bg: #ede9ff;
+    --view-btn-active-color: #6c3fcb;
+    --view-btn-active-border: #c4b5fd;
+  }
+
+  [data-theme="light"] .hero { background: linear-gradient(160deg, var(--hero-bg1) 0%, var(--hero-bg2) 50%, var(--hero-bg1) 100%) !important; }
+  [data-theme="light"] .hero h1 { color: #1a1d2e !important; }
+  [data-theme="light"] .year-name { color: #1a1d2e !important; }
+  [data-theme="light"] .s-name { color: #1a1d2e !important; }
+  [data-theme="light"] .summary h3 { color: #1a1d2e !important; }
+  [data-theme="light"] .t-pre { background: #ede9ff; color: #6c3fcb; }
+  [data-theme="light"] .t-un { background: #dcfce7; color: #166534; }
+  [data-theme="light"] .t-warn { background: #fef3c7; color: #92400e; }
+  [data-theme="light"] .tab.active { color: #6c3fcb; border-bottom-color: #6c3fcb; }
+  [data-theme="light"] .tr-total td { background: var(--s3); }
+  [data-theme="light"] td { border-bottom-color: var(--border); }
+
+  body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 80px; transition: background .3s, color .3s; }
+
+  /* ── THEME TOGGLE ── */
+  .theme-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 100;
+    background: var(--toggle-bg); border: 1px solid var(--toggle-border);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; font-weight: 600; color: var(--toggle-icon);
+    transition: all .2s; box-shadow: 0 2px 8px #00000022;
+  }
+  .theme-toggle:hover { border-color: #6c71f060; color: var(--text); }
+  .theme-toggle .t-icon { font-size: 15px; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 50px 24px 42px; text-align: center;
+    background: linear-gradient(160deg, var(--hero-bg1) 0%, var(--hero-bg2) 50%, var(--hero-bg1) 100%);
+    border-bottom: 1px solid var(--border); position: relative;
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, #2a1f6618 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: #6c71f0; background: #6c71f012; border: 1px solid #6c71f030;
+    display: inline-block; padding: 4px 14px; border-radius: 4px; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(24px, 4.5vw, 42px);
+    font-weight: 800; color: #eef0ff; margin-bottom: 10px; line-height: 1.15;
+  }
+  .hero p { color: var(--subtle); font-size: 15px; }
+
+  /* ── LAYOUT ── */
+  .answer-wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; margin: 32px 0 0; border-bottom: 2px solid var(--border); }
+  .tab {
+    padding: 12px 22px; cursor: pointer; font-size: 14px; font-weight: 600;
+    color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px;
+    transition: all .2s; user-select: none; background: none;
+    border-top: none; border-left: none; border-right: none;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .tab.active { color: #8b8fff; border-bottom-color: #8b8fff; }
+  .tab:hover:not(.active) { color: var(--subtle); }
+  .plan-panel { display: none; }
+  .plan-panel.active { display: block; }
+
+  /* ── YEAR CARDS ── */
+  .year-card { margin: 14px 0; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .year-header {
+    padding: 20px 24px; cursor: pointer; user-select: none;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; flex-wrap: wrap; transition: background .15s; background: var(--s2);
+  }
+  .year-header:hover { background: var(--s3); }
+  .year-left { display: flex; flex-direction: column; gap: 10px; }
+  .year-top { display: flex; align-items: center; gap: 12px; }
+  .year-num {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; color: white; flex-shrink: 0;
+  }
+  .year-name { font-size: 17px; font-weight: 700; color: #eef0ff; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .year-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .year-count { font-size: 22px; font-weight: 700; }
+  .year-sublabel { font-size: 11px; color: var(--muted); }
+  .chevron { color: var(--muted); font-size: 16px; }
+  .intensity { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .intensity-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .intensity-bar { display: flex; gap: 3px; }
+  .intensity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .intensity-dot.on { background: currentColor; }
+
+  /* ── SUBJECTS PANEL ── */
+  .subjects-panel {
+    background: var(--subjects-bg); padding: 18px 20px 22px;
+    border-top: 1px solid var(--border); display: none;
+  }
+
+  /* ── VIEW TOGGLE (lista / días) ── */
+  .view-toggle {
+    display: flex; gap: 6px; margin-bottom: 16px;
+  }
+  .view-btn {
+    padding: 5px 14px; border-radius: 6px; border: 1px solid var(--view-btn-border);
+    background: var(--view-btn-bg); color: var(--view-btn-color);
+    font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  .view-btn.active {
+    background: var(--view-btn-active-bg); color: var(--view-btn-active-color);
+    border-color: var(--view-btn-active-border);
+  }
+
+  .year-note {
+    border-radius: 8px; padding: 11px 15px; margin-bottom: 16px;
+    font-size: 13px; color: var(--subtle); font-style: italic; line-height: 1.6;
+  }
+  .subject {
+    background: var(--s1); border: 1px solid var(--border);
+    border-radius: 8px; padding: 13px 16px; margin-bottom: 8px;
+  }
+  .subject-top { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+  .s-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; color: white; flex-shrink: 0; margin-top: 2px; }
+  .s-name { font-size: 14px; font-weight: 600; color: #dde1f0; flex: 1; }
+  .s-info { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .t-pre { background: #1a2040; color: #818cf8; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .t-un { background: #0e2a1a; color: #6ee7b7; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .t-equiv { background: #1a2e10; color: #86efac; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .t-warn { background: #2a1a10; color: #fbbf24; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+
+  /* ── DAY VIEW ── */
+  .day-view { display: none; }
+  .day-view.active { display: block; }
+  .list-view.active { display: block; }
+  .list-view { display: none; }
+
+  .day-block {
+    background: var(--day-block-bg); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 10px; overflow: hidden;
+  }
+  .day-header {
+    background: var(--day-header-bg); padding: 10px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .day-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .day-range { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .day-subjects { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .day-subject {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 12px; background: var(--s1);
+    border-radius: 7px; border: 1px solid var(--border);
+  }
+  .ds-time {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    white-space: nowrap; padding-top: 2px; min-width: 60px;
+  }
+  .ds-info { flex: 1; }
+  .ds-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .ds-prof { font-size: 11px; color: var(--muted); }
+
+  /* ── SUMMARY ── */
+  .summary { margin-top: 32px; background: var(--s1); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .summary h3 { font-size: 15px; color: #eef0ff; margin-bottom: 18px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 8px 12px; text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--border); font-weight: 600; }
+  td { padding: 10px 12px; border-bottom: 1px solid #11141e; }
+  .tr-total td { background: var(--s2); font-weight: 700; }
+  .warning-box {
+    margin-top: 18px; background: var(--s2); border-radius: 8px; padding: 14px 18px;
+    font-size: 13px; color: var(--subtle); line-height: 1.75;
+  }
+  .warning-box strong { color: var(--text); }
+
+  @media(max-width:520px) {
+    .year-header { padding: 16px 14px; }
+    .subjects-panel { padding: 14px 12px 18px; }
+    .summary { padding: 18px 14px; }
+    td, th { padding: 8px 10px; }
+    .tab { padding: 10px 10px; font-size: 12px; }
+    .theme-toggle span.t-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+  <span class="t-icon">🌙</span>
+  <span class="t-label">Modo claro</span>
+</button>
+
+<div class="hero">
+  <div class="hero-eyebrow">ISFDyT N° 77 — Tecnicatura en Comunicación Social</div>
+  <h1>Planes para terminar la carrera<br>al tiempo que necesités</h1>
+  <p>Elegí el ritmo que se adapte a tu vida: 3, 4 o 5 años</p>
+</div>
+
+<div class="answer-wrap">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchPlan('a')">⚡ 3 años (intensivo)</button>
+    <button class="tab" onclick="switchPlan('b')">📅 4 años (moderado)</button>
+    <button class="tab" onclick="switchPlan('c')">🌿 5 años (tranquilo)</button>
+  </div>
+
+  <!-- ═══════════════════════ PLAN A ═══════════════════════ -->
+  <div class="plan-panel active" id="plan-a">
+
+    <!-- A · Año 1 -->
+    <div class="year-card" id="a1">
+      <div class="year-header" onclick="tog('a1')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#1e40af">1</div><div class="year-name">Año 1</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Lunes</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Martes</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Miércoles</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Jueves</span>
+            <span class="pill" style="background:#92400e22;color:#fbbf24;border:1px solid #92400e55">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#60a5fa"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#60a5fa">Media</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#60a5fa">8 materias</div>
+          <div class="year-sublabel">4 días + Viernes (18–22hs)</div>
+          <div class="chevron" id="ch-a1">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-a1">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('a1','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('a1','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-a1">
+          <div class="year-note" style="background:#1e40af12;border:1px solid #1e40af30">💡 Año de cimientos. Se cursan todas las materias que desbloquean las cadenas largas del año siguiente. El Viernes cubre Estado y Sociedad (18-20hs) y Metodología (20-22hs).</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Teorías y Procesos de la Comunicación Social I</span></div><div class="s-info">Grosso &nbsp;·&nbsp; Lunes 18–20hs + Jueves 20–21hs</div><div class="tags"><span class="t-un">➜ Habilita: Teorías II, Multimedial, Investigación, Com.Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Práctica I: Periodismo Gráfico</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Lunes 20–22hs + Martes 21–22hs</div><div class="tags"><span class="t-un">➜ Habilita: Práctica II (Radio)</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Tecnologías de la Información y Comunicación (TIC)</span></div><div class="s-info">Brancaforte Lucas &nbsp;·&nbsp; Martes 18–21hs</div><div class="tags"><span class="t-un">➜ Habilita: Lenguaje Audiovisual</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Producción Oral y Escrita</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Miércoles 18–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Semiótica</span></div><div class="s-info">Grosso Emiliano &nbsp;·&nbsp; Miércoles 20–22hs</div><div class="tags"><span class="t-un">➜ Habilita: Análisis del Discurso</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Problemáticas Filosóficas Contemporáneas</span></div><div class="s-info">Garibotti María Belén &nbsp;·&nbsp; Jueves 18–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Estado y Sociedad</span></div><div class="s-info">Salgueiro Tomás &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-un">➜ Habilita: Procesos Políticos y Medios y Ciudadanía</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Metodología de la Investigación Social</span></div><div class="s-info">Chiaravalloti Nadia &nbsp;·&nbsp; Viernes 20–22hs</div><div class="tags"></div></div>
+        </div>
+        <div class="day-view" id="dv-a1">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos I</div><div class="ds-prof">Grosso</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Práctica I: Periodismo Gráfico</div><div class="ds-prof">Delfino Natalia</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–21hs</div><div class="ds-info"><div class="ds-name">TIC</div><div class="ds-prof">Brancaforte Lucas</div></div></div><div class="day-subject"><div class="ds-time">21–22hs</div><div class="ds-info"><div class="ds-name">Práctica I: Periodismo Gráfico (cont.)</div><div class="ds-prof">Delfino Natalia</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Producción Oral y Escrita</div><div class="ds-prof">Castellano Santiago</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Semiótica</div><div class="ds-prof">Grosso Emiliano</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–21hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Problemáticas Filosóficas Contemporáneas</div><div class="ds-prof">Garibotti María Belén</div></div></div><div class="day-subject"><div class="ds-time">20–21hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos I (cont.)</div><div class="ds-prof">Grosso</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Estado y Sociedad</div><div class="ds-prof">Salgueiro Tomás</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Metodología de la Investigación Social</div><div class="ds-prof">Chiaravalloti Nadia</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A · Año 2 -->
+    <div class="year-card" id="a2">
+      <div class="year-header" onclick="tog('a2')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#7c3aed">2</div><div class="year-name">Año 2 — ⚡ Año intensivo</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Lunes</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Martes</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Miércoles</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Jueves</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#f87171"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div></div><span style="font-size:11px;color:#f87171">Muy alta</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#a78bfa">9 materias</div>
+          <div class="year-sublabel">5 días / semana</div>
+          <div class="chevron" id="ch-a2">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-a2">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('a2','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('a2','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-a2">
+          <div class="year-note" style="background:#7c3aed12;border:1px solid #7c3aed30">⚡ El año que hace posible terminar en 3. Cada noche tiene su bloque propio. Al terminarlo, todos los prerrequisitos del 3° año curricular quedan desbloqueados.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Gestión de Proyectos de Comunicación</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Lunes 18–19hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Teorías y Procesos de la Comunicación Social II</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Lunes 19–22hs</div><div class="tags"><span class="t-pre">🔓 Teorías I ✓</span><span class="t-un">➜ Habilita: Multimedial, Investigación, Com.Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Lenguaje Audiovisual</span></div><div class="s-info">Varela María José &nbsp;·&nbsp; Martes 18–20hs + Jueves 18–19hs</div><div class="tags"><span class="t-pre">🔓 TIC ✓</span><span class="t-un">➜ Habilita: Multimedial, Investigación, Com.Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Procesos Políticos y Mundo del Trabajo</span></div><div class="s-info">Vitale Mauro &nbsp;·&nbsp; Martes 20–22hs</div><div class="tags"><span class="t-pre">🔓 Estado y Sociedad ✓</span><span class="t-un">➜ Habilita: Problemáticas Socioculturales</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Medios y Ciudadanía</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Miércoles 18–20hs</div><div class="tags"><span class="t-pre">🔓 Estado y Sociedad ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Corrientes Artísticas Contemporáneas</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Miércoles 20–22hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Práctica Profesional II: Periodismo Radial</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Jueves 19–22hs</div><div class="tags"><span class="t-pre">🔓 Práctica I ✓</span><span class="t-un">➜ Habilita: Práctica III (TV)</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Análisis del Discurso</span></div><div class="s-info">Grosso Emiliano &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-pre">🔓 Semiótica ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">EDI (Espacio de Definición Institucional)</span></div><div class="s-info">Loviscek Sofía &nbsp;·&nbsp; Viernes 20–22hs</div><div class="tags"></div></div>
+        </div>
+        <div class="day-view" id="dv-a2">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Gestión de Proyectos de Comunicación</div><div class="ds-prof">Castellano Santiago</div></div></div><div class="day-subject"><div class="ds-time">19–22hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos II</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Lenguaje Audiovisual</div><div class="ds-prof">Varela María José</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Procesos Políticos y Mundo del Trabajo</div><div class="ds-prof">Vitale Mauro</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Medios y Ciudadanía</div><div class="ds-prof">Delfino Natalia</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Corrientes Artísticas Contemporáneas</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Lenguaje Audiovisual (cont.)</div><div class="ds-prof">Varela María José</div></div></div><div class="day-subject"><div class="ds-time">19–22hs</div><div class="ds-info"><div class="ds-name">Práctica Profesional II: Radio</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Análisis del Discurso</div><div class="ds-prof">Grosso Emiliano</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">EDI</div><div class="ds-prof">Loviscek Sofía</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A · Año 3 -->
+    <div class="year-card" id="a3">
+      <div class="year-header" onclick="tog('a3')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#065f46">3</div><div class="year-name">Año 3 — ¡El cierre!</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Lunes</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Martes</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Miércoles</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Jueves</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#fbbf24"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#fbbf24">Alta (Práctica III)</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#34d399">8 materias</div>
+          <div class="year-sublabel">4–5 días / semana</div>
+          <div class="chevron" id="ch-a3">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-a3">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('a3','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('a3','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-a3">
+          <div class="year-note" style="background:#065f4612;border:1px solid #065f4630">🏁 Año final. La carga fuerte es Práctica III (Mar 20-22 + Mié 18-22 = 6hs/semana). El Lunes es liviano con solo 2 materias cortas.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Comunicación Publicitaria</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Lunes 19–20hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Problemáticas Socioculturales Contemporáneas</span></div><div class="s-info">Grosso &nbsp;·&nbsp; Lunes 20–22hs</div><div class="tags"><span class="t-pre">🔓 Procesos Políticos ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Periodismo Multimedial</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Martes 18–20hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Práctica Profesional III: Periodismo Televisivo</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Martes 20–22hs + Miércoles 18–22hs</div><div class="tags"><span class="t-pre">🔓 Práctica II ✓</span><span class="t-warn">6hs/semana</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Deontología y Ética Profesional</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Jueves 18–19hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Derecho a la Información</span></div><div class="s-info">Loviscek Sofía &nbsp;·&nbsp; Jueves 19–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Investigación Periodística</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Jueves 20–22hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">EDI: Locución</span></div><div class="s-info">Correa Alejandro &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"></div></div>
+        </div>
+        <div class="day-view" id="dv-a3">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">19–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">19–20hs</div><div class="ds-info"><div class="ds-name">Comunicación Publicitaria</div><div class="ds-prof">Delfino Natalia</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Problemáticas Socioculturales</div><div class="ds-prof">Grosso</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Periodismo Multimedial</div><div class="ds-prof">Pellegrini Fernando</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Práctica III: Periodismo TV</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–22hs</div><div class="ds-info"><div class="ds-name">Práctica III: Periodismo TV (cont.)</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Deontología y Ética Profesional</div><div class="ds-prof">Pellegrini Fernando</div></div></div><div class="day-subject"><div class="ds-time">19–20hs</div><div class="ds-info"><div class="ds-name">Derecho a la Información</div><div class="ds-prof">Loviscek Sofía</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Investigación Periodística</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–20hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">EDI: Locución</div><div class="ds-prof">Correa Alejandro</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>Resumen Plan A — 3 años</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Año</th><th>Días</th><th>Materias</th><th>Intensidad</th></tr></thead><tbody>
+        <tr><td style="color:#60a5fa;font-weight:700">Año 1</td><td style="color:#8890b0">Lun–Jue + Vie (18–22hs)</td><td style="color:#60a5fa;font-weight:700">8</td><td style="color:#8890b0">Media</td></tr>
+        <tr><td style="color:#a78bfa;font-weight:700">Año 2 ⚡</td><td style="color:#f87171">Lunes a Viernes — 5 días</td><td style="color:#a78bfa;font-weight:700">9</td><td style="color:#f87171">Muy alta</td></tr>
+        <tr><td style="color:#34d399;font-weight:700">Año 3</td><td style="color:#8890b0">Lun+Mar+Mié+Jue+Vie (opt.)</td><td style="color:#34d399;font-weight:700">8</td><td style="color:#fbbf24">Alta</td></tr>
+        <tr class="tr-total"><td>TOTAL</td><td>Máx. 5 días en Año 2</td><td style="color:#818cf8">23 materias</td><td>—</td></tr>
+      </tbody></table></div>
+      <div class="warning-box"><strong>⚠️ Lo que hay que saber sobre este plan</strong><br>• El Año 2 es el único que requiere los 5 días. Si en algún momento no es posible, podés dividirlo en dos y terminar en 4 años (que es exactamente el Plan B).<br>• El Año 3 tiene a Práctica III como bloque central (6hs/semana en dos noches).</div>
+    </div>
+  </div><!-- /plan-a -->
+
+  <!-- ═══════════════════════ PLAN B ═══════════════════════ -->
+  <div class="plan-panel" id="plan-b">
+
+    <!-- B · Año 1 -->
+    <div class="year-card" id="b1">
+      <div class="year-header" onclick="tog('b1')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#1e40af">1</div><div class="year-name">Año 1</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Lunes</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Martes</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Miércoles</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Jueves</span>
+            <span class="pill" style="background:#92400e22;color:#fbbf24;border:1px solid #92400e55">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#60a5fa"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#60a5fa">Baja-media</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#60a5fa">7 materias</div>
+          <div class="year-sublabel">4 días + Vie (18–20hs)</div>
+          <div class="chevron" id="ch-b1">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-b1">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('b1','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('b1','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-b1">
+          <div class="year-note" style="background:#1e40af12;border:1px solid #1e40af30">💡 Arranque cómodo. Lunes y Martes son los más cargados con dos materias cada uno. El Viernes solo tiene Estado y Sociedad (18-20hs).</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Teorías y Procesos de la Comunicación Social I</span></div><div class="s-info">Grosso &nbsp;·&nbsp; Lunes 18–20hs + Jueves 20–21hs</div><div class="tags"><span class="t-un">➜ Habilita: Teorías II y cadena 3° año</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Práctica I: Periodismo Gráfico</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Lunes 20–22hs + Martes 21–22hs</div><div class="tags"><span class="t-un">➜ Habilita: Práctica II</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Tecnologías de la Información y Comunicación</span></div><div class="s-info">Brancaforte Lucas &nbsp;·&nbsp; Martes 18–21hs</div><div class="tags"><span class="t-un">➜ Habilita: Lenguaje Audiovisual</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Producción Oral y Escrita</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Miércoles 18–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Semiótica</span></div><div class="s-info">Grosso Emiliano &nbsp;·&nbsp; Miércoles 20–22hs</div><div class="tags"><span class="t-un">➜ Habilita: Análisis del Discurso</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Problemáticas Filosóficas Contemporáneas</span></div><div class="s-info">Garibotti María Belén &nbsp;·&nbsp; Jueves 18–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Estado y Sociedad</span></div><div class="s-info">Salgueiro Tomás &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-un">➜ Habilita: Procesos Políticos y Medios y Ciudadanía</span></div></div>
+        </div>
+        <div class="day-view" id="dv-b1">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos I</div><div class="ds-prof">Grosso</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Práctica I: Periodismo Gráfico</div><div class="ds-prof">Delfino Natalia</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–21hs</div><div class="ds-info"><div class="ds-name">TIC</div><div class="ds-prof">Brancaforte Lucas</div></div></div><div class="day-subject"><div class="ds-time">21–22hs</div><div class="ds-info"><div class="ds-name">Práctica I (cont.)</div><div class="ds-prof">Delfino Natalia</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Producción Oral y Escrita</div><div class="ds-prof">Castellano Santiago</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Semiótica</div><div class="ds-prof">Grosso Emiliano</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–21hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Problemáticas Filosóficas Contemporáneas</div><div class="ds-prof">Garibotti María Belén</div></div></div><div class="day-subject"><div class="ds-time">20–21hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos I (cont.)</div><div class="ds-prof">Grosso</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–20hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Estado y Sociedad</div><div class="ds-prof">Salgueiro Tomás</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B · Año 2 -->
+    <div class="year-card" id="b2">
+      <div class="year-header" onclick="tog('b2')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#7c3aed">2</div><div class="year-name">Año 2</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Lunes</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Martes</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Miércoles</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Jueves</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#fbbf24"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#fbbf24">Alta</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#a78bfa">8 materias</div>
+          <div class="year-sublabel">4 días / semana</div>
+          <div class="chevron" id="ch-b2">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-b2">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('b2','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('b2','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-b2">
+          <div class="year-note" style="background:#7c3aed12;border:1px solid #7c3aed30">💡 El año más cargado del Plan B pero dentro de los 4 días. Martes y Jueves son bloques de 18 a 22hs. Al terminar, todas las materias del 3° año curricular quedan desbloqueadas.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Gestión de Proyectos de Comunicación</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Lunes 18–19hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Teorías y Procesos de la Comunicación Social II</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Lunes 19–22hs</div><div class="tags"><span class="t-pre">🔓 Teorías I ✓</span><span class="t-un">➜ Habilita: Multimedial, Investigación, Com. Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Lenguaje Audiovisual</span></div><div class="s-info">Varela María José &nbsp;·&nbsp; Martes 18–20hs + Jueves 18–19hs</div><div class="tags"><span class="t-pre">🔓 TIC ✓</span><span class="t-un">➜ Habilita: Multimedial, Investigación, Com. Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Procesos Políticos y Mundo del Trabajo</span></div><div class="s-info">Vitale Mauro &nbsp;·&nbsp; Martes 20–22hs</div><div class="tags"><span class="t-pre">🔓 Estado y Sociedad ✓</span><span class="t-un">➜ Habilita: Problemáticas Socioculturales</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Medios y Ciudadanía</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Miércoles 18–20hs</div><div class="tags"><span class="t-pre">🔓 Estado y Sociedad ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Corrientes Artísticas Contemporáneas</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Miércoles 20–22hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Práctica Profesional II: Periodismo Radial</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Jueves 19–22hs</div><div class="tags"><span class="t-pre">🔓 Práctica I ✓</span><span class="t-un">➜ Habilita: Práctica III</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Metodología de la Investigación Social</span></div><div class="s-info">Chiaravalloti Nadia &nbsp;·&nbsp; Viernes 20–22hs</div><div class="tags"><span class="t-warn">⚠ Agrega un Viernes 20-22hs. Sin prereqs, puede postergarse al Año 3.</span></div></div>
+        </div>
+        <div class="day-view" id="dv-b2">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Gestión de Proyectos de Comunicación</div><div class="ds-prof">Castellano Santiago</div></div></div><div class="day-subject"><div class="ds-time">19–22hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos II</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Lenguaje Audiovisual</div><div class="ds-prof">Varela María José</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Procesos Políticos y Mundo del Trabajo</div><div class="ds-prof">Vitale Mauro</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Medios y Ciudadanía</div><div class="ds-prof">Delfino Natalia</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Corrientes Artísticas Contemporáneas</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Lenguaje Audiovisual (cont.)</div><div class="ds-prof">Varela María José</div></div></div><div class="day-subject"><div class="ds-time">19–22hs</div><div class="ds-info"><div class="ds-name">Práctica II: Periodismo Radial</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">20–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Metodología de la Investigación Social</div><div class="ds-prof">Chiaravalloti Nadia</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B · Año 3 -->
+    <div class="year-card" id="b3">
+      <div class="year-header" onclick="tog('b3')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#065f46">3</div><div class="year-name">Año 3</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Lunes</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Martes</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Miércoles</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Jueves</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#fbbf24"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#fbbf24">Alta (Práctica III)</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#34d399">7 materias</div>
+          <div class="year-sublabel">4 días / semana</div>
+          <div class="chevron" id="ch-b3">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-b3">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('b3','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('b3','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-b3">
+          <div class="year-note" style="background:#065f4612;border:1px solid #065f4630">💡 La Práctica III es el bloque central (6hs/semana en Mar+Mié). El Lunes es liviano y el Jueves compacto.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Comunicación Publicitaria</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Lunes 19–20hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Problemáticas Socioculturales Contemporáneas</span></div><div class="s-info">Grosso &nbsp;·&nbsp; Lunes 20–22hs</div><div class="tags"><span class="t-pre">🔓 Procesos Políticos ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Periodismo Multimedial</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Martes 18–20hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Práctica Profesional III: Periodismo Televisivo</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Martes 20–22hs + Miércoles 18–22hs</div><div class="tags"><span class="t-pre">🔓 Práctica II ✓</span><span class="t-warn">6hs/semana</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Deontología y Ética Profesional</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Jueves 18–19hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Derecho a la Información</span></div><div class="s-info">Loviscek Sofía &nbsp;·&nbsp; Jueves 19–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Investigación Periodística</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Jueves 20–22hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+        </div>
+        <div class="day-view" id="dv-b3">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">19–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">19–20hs</div><div class="ds-info"><div class="ds-name">Comunicación Publicitaria</div><div class="ds-prof">Delfino Natalia</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Problemáticas Socioculturales</div><div class="ds-prof">Grosso</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Periodismo Multimedial</div><div class="ds-prof">Pellegrini Fernando</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Práctica III: Periodismo TV</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–22hs</div><div class="ds-info"><div class="ds-name">Práctica III: Periodismo TV (cont.)</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Deontología y Ética Profesional</div><div class="ds-prof">Pellegrini Fernando</div></div></div><div class="day-subject"><div class="ds-time">19–20hs</div><div class="ds-info"><div class="ds-name">Derecho a la Información</div><div class="ds-prof">Loviscek Sofía</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Investigación Periodística</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B · Año 4 -->
+    <div class="year-card" id="b4">
+      <div class="year-header" onclick="tog('b4')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#92400e">4</div><div class="year-name">Año 4 — El cierre liviano</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#92400e22;color:#fbbf24;border:1px solid #92400e55">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#34d399"><div class="intensity-dot on"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#34d399">Muy baja</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#fbbf24">3 materias</div>
+          <div class="year-sublabel">1–2 días / semana</div>
+          <div class="chevron" id="ch-b4">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-b4">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('b4','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('b4','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-b4">
+          <div class="year-note" style="background:#92400e12;border:1px solid #92400e30">🎓 Año de cierre casi simbólico. Solo 3 materias, básicamente un Viernes por semana y terminás la carrera.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Análisis del Discurso</span></div><div class="s-info">Grosso Emiliano &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-pre">🔓 Semiótica ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">EDI (Espacio de Definición Institucional)</span></div><div class="s-info">Loviscek Sofía &nbsp;·&nbsp; Viernes 20–22hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">EDI: Locución</span></div><div class="s-info">Correa Alejandro &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-warn">⚠ Mismo horario que Análisis del Discurso — cursarlas en años distintos</span></div></div>
+        </div>
+        <div class="day-view" id="dv-b4">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Análisis del Discurso</div><div class="ds-prof">Grosso Emiliano</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">EDI</div><div class="ds-prof">Loviscek Sofía</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>Resumen Plan B — 4 años</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Año</th><th>Días</th><th>Materias</th><th>Intensidad</th></tr></thead><tbody>
+        <tr><td style="color:#60a5fa;font-weight:700">Año 1</td><td style="color:#8890b0">Lun–Jue + Vie (18–20hs)</td><td style="color:#60a5fa;font-weight:700">7</td><td style="color:#34d399">Baja-media</td></tr>
+        <tr><td style="color:#a78bfa;font-weight:700">Año 2</td><td style="color:#fbbf24">Lun–Jue + Vie 20-22hs (Metodología)*</td><td style="color:#a78bfa;font-weight:700">8</td><td style="color:#fbbf24">Alta</td></tr>
+        <tr><td style="color:#34d399;font-weight:700">Año 3</td><td style="color:#8890b0">Lun–Jue (4 días)</td><td style="color:#34d399;font-weight:700">7</td><td style="color:#fbbf24">Alta (Práctica III)</td></tr>
+        <tr><td style="color:#fbbf24;font-weight:700">Año 4</td><td style="color:#8890b0">Solo Viernes</td><td style="color:#fbbf24;font-weight:700">3</td><td style="color:#34d399">Muy baja</td></tr>
+        <tr class="tr-total"><td>TOTAL</td><td>Máx. 4 días/semana</td><td style="color:#818cf8">23 materias</td><td>—</td></tr>
+      </tbody></table></div>
+      <div class="warning-box"><strong>⚠️ Notas del Plan B</strong><br>• <strong>*Metodología</strong> solo se dicta Viernes 20-22hs. Puede postergarse al Año 3 sin consecuencias ya que no tiene prereqs.<br>• <strong>EDI Locución</strong> (Vie 18-20) y <strong>Análisis del Discurso</strong> (Vie 18-20) comparten horario exacto — deben ir en años distintos.</div>
+    </div>
+  </div><!-- /plan-b -->
+
+  <!-- ═══════════════════════ PLAN C ═══════════════════════ -->
+  <div class="plan-panel" id="plan-c">
+
+    <!-- C · Año 1 -->
+    <div class="year-card" id="c1">
+      <div class="year-header" onclick="tog('c1')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#1e40af">1</div><div class="year-name">Año 1</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Lunes</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Martes</span>
+            <span class="pill" style="background:#1e40af22;color:#60a5fa;border:1px solid #1e40af55">Jueves</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#60a5fa"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#60a5fa">Baja</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#60a5fa">4 materias</div>
+          <div class="year-sublabel">3 días / semana</div>
+          <div class="chevron" id="ch-c1">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-c1">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('c1','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('c1','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-c1">
+          <div class="year-note" style="background:#1e40af12;border:1px solid #1e40af30">💡 Arranque muy cómodo. Solo 3 noches. Se priorizan las materias que abren las cadenas más largas de correlatividades.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Teorías y Procesos de la Comunicación Social I</span></div><div class="s-info">Grosso &nbsp;·&nbsp; Lunes 18–20hs + Jueves 20–21hs</div><div class="tags"><span class="t-un">➜ Habilita: Teorías II y cadena 3° año</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Práctica I: Periodismo Gráfico</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Lunes 20–22hs + Martes 21–22hs</div><div class="tags"><span class="t-un">➜ Habilita: Práctica II</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Tecnologías de la Información y Comunicación</span></div><div class="s-info">Brancaforte Lucas &nbsp;·&nbsp; Martes 18–21hs</div><div class="tags"><span class="t-un">➜ Habilita: Lenguaje Audiovisual</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Problemáticas Filosóficas Contemporáneas</span></div><div class="s-info">Garibotti María Belén &nbsp;·&nbsp; Jueves 18–20hs</div><div class="tags"></div></div>
+        </div>
+        <div class="day-view" id="dv-c1">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos I</div><div class="ds-prof">Grosso</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Práctica I: Periodismo Gráfico</div><div class="ds-prof">Delfino Natalia</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–21hs</div><div class="ds-info"><div class="ds-name">TIC</div><div class="ds-prof">Brancaforte Lucas</div></div></div><div class="day-subject"><div class="ds-time">21–22hs</div><div class="ds-info"><div class="ds-name">Práctica I (cont.)</div><div class="ds-prof">Delfino Natalia</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–21hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Problemáticas Filosóficas Contemporáneas</div><div class="ds-prof">Garibotti María Belén</div></div></div><div class="day-subject"><div class="ds-time">20–21hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos I (cont.)</div><div class="ds-prof">Grosso</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C · Año 2 -->
+    <div class="year-card" id="c2">
+      <div class="year-header" onclick="tog('c2')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#7c3aed">2</div><div class="year-name">Año 2</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Lunes</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Miércoles</span>
+            <span class="pill" style="background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed55">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#a78bfa"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#a78bfa">Media</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#a78bfa">5 materias</div>
+          <div class="year-sublabel">3 días / semana</div>
+          <div class="chevron" id="ch-c2">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-c2">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('c2','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('c2','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-c2">
+          <div class="year-note" style="background:#7c3aed12;border:1px solid #7c3aed30">💡 Miércoles completa dos materias del 1° año. Viernes tiene Estado y Sociedad y Metodología. El Lunes arranca Teorías II.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Teorías y Procesos de la Comunicación Social II</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Lunes 19–22hs</div><div class="tags"><span class="t-pre">🔓 Teorías I ✓</span><span class="t-un">➜ Habilita: Multimedial, Investigación, Com.Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Producción Oral y Escrita</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Miércoles 18–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Semiótica</span></div><div class="s-info">Grosso Emiliano &nbsp;·&nbsp; Miércoles 20–22hs</div><div class="tags"><span class="t-un">➜ Habilita: Análisis del Discurso</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Estado y Sociedad</span></div><div class="s-info">Salgueiro Tomás &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-un">➜ Habilita: Procesos Políticos y Medios y Ciudadanía</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">1° año</span><span class="s-name">Metodología de la Investigación Social</span></div><div class="s-info">Chiaravalloti Nadia &nbsp;·&nbsp; Viernes 20–22hs</div><div class="tags"></div></div>
+        </div>
+        <div class="day-view" id="dv-c2">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">19–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">19–22hs</div><div class="ds-info"><div class="ds-name">Teorías y Procesos II</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Producción Oral y Escrita</div><div class="ds-prof">Castellano Santiago</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Semiótica</div><div class="ds-prof">Grosso Emiliano</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Estado y Sociedad</div><div class="ds-prof">Salgueiro Tomás</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Metodología de la Investigación Social</div><div class="ds-prof">Chiaravalloti Nadia</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C · Año 3 -->
+    <div class="year-card" id="c3">
+      <div class="year-header" onclick="tog('c3')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#065f46">3</div><div class="year-name">Año 3</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Martes</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Miércoles</span>
+            <span class="pill" style="background:#065f4622;color:#34d399;border:1px solid #065f4655">Jueves</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#fbbf24"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#fbbf24">Alta (Práctica II)</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#34d399">5 materias</div>
+          <div class="year-sublabel">3 días / semana</div>
+          <div class="chevron" id="ch-c3">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-c3">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('c3','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('c3','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-c3">
+          <div class="year-note" style="background:#065f4612;border:1px solid #065f4630">💡 El año estratégico. Lenguaje Audiovisual y Práctica II son los grandes desbloqueadores. Al final, todas las materias de 3° año quedan habilitadas.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Lenguaje Audiovisual</span></div><div class="s-info">Varela María José &nbsp;·&nbsp; Martes 18–20hs + Jueves 18–19hs</div><div class="tags"><span class="t-pre">🔓 TIC ✓</span><span class="t-un">➜ Habilita: Multimedial, Investigación, Com.Publicitaria</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Procesos Políticos y Mundo del Trabajo</span></div><div class="s-info">Vitale Mauro &nbsp;·&nbsp; Martes 20–22hs</div><div class="tags"><span class="t-pre">🔓 Estado y Sociedad ✓</span><span class="t-un">➜ Habilita: Problemáticas Socioculturales</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Práctica Profesional II: Periodismo Radial</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Jueves 19–22hs</div><div class="tags"><span class="t-pre">🔓 Práctica I ✓</span><span class="t-un">➜ Habilita: Práctica III</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Medios y Ciudadanía</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Miércoles 18–20hs</div><div class="tags"><span class="t-pre">🔓 Estado y Sociedad ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Corrientes Artísticas Contemporáneas</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Miércoles 20–22hs</div><div class="tags"></div></div>
+        </div>
+        <div class="day-view" id="dv-c3">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Lenguaje Audiovisual</div><div class="ds-prof">Varela María José</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Procesos Políticos y Mundo del Trabajo</div><div class="ds-prof">Vitale Mauro</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Medios y Ciudadanía</div><div class="ds-prof">Delfino Natalia</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Corrientes Artísticas Contemporáneas</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Lenguaje Audiovisual (cont.)</div><div class="ds-prof">Varela María José</div></div></div><div class="day-subject"><div class="ds-time">19–22hs</div><div class="ds-info"><div class="ds-name">Práctica II: Periodismo Radial</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C · Año 4 -->
+    <div class="year-card" id="c4">
+      <div class="year-header" onclick="tog('c4')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#92400e">4</div><div class="year-name">Año 4</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#92400e22;color:#fbbf24;border:1px solid #92400e55">Lunes</span>
+            <span class="pill" style="background:#92400e22;color:#fbbf24;border:1px solid #92400e55">Martes</span>
+            <span class="pill" style="background:#92400e22;color:#fbbf24;border:1px solid #92400e55">Miércoles</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#fbbf24"><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot on"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#fbbf24">Alta (Práctica III)</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#fbbf24">5 materias</div>
+          <div class="year-sublabel">3 días / semana</div>
+          <div class="chevron" id="ch-c4">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-c4">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('c4','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('c4','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-c4">
+          <div class="year-note" style="background:#92400e12;border:1px solid #92400e30">💡 La Práctica III es el corazón de este año (6hs/semana en Mar+Mié). El Lunes suma 3 materias cortas del 3° año.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Gestión de Proyectos de Comunicación</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Lunes 18–19hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Comunicación Publicitaria</span></div><div class="s-info">Delfino Natalia &nbsp;·&nbsp; Lunes 19–20hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Problemáticas Socioculturales Contemporáneas</span></div><div class="s-info">Grosso &nbsp;·&nbsp; Lunes 20–22hs</div><div class="tags"><span class="t-pre">🔓 Procesos Políticos ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Periodismo Multimedial</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Martes 18–20hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Práctica Profesional III: Periodismo Televisivo</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Martes 20–22hs + Miércoles 18–22hs</div><div class="tags"><span class="t-pre">🔓 Práctica II ✓</span><span class="t-warn">6hs/semana</span></div></div>
+        </div>
+        <div class="day-view" id="dv-c4">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#3b82f6"></div><div class="day-name">Lunes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Gestión de Proyectos de Comunicación</div><div class="ds-prof">Castellano Santiago</div></div></div><div class="day-subject"><div class="ds-time">19–20hs</div><div class="ds-info"><div class="ds-name">Comunicación Publicitaria</div><div class="ds-prof">Delfino Natalia</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Problemáticas Socioculturales</div><div class="ds-prof">Grosso</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#8b5cf6"></div><div class="day-name">Martes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Periodismo Multimedial</div><div class="ds-prof">Pellegrini Fernando</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Práctica III: Periodismo TV</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#06b6d4"></div><div class="day-name">Miércoles</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–22hs</div><div class="ds-info"><div class="ds-name">Práctica III: Periodismo TV (cont.)</div><div class="ds-prof">Pellegrini Fernando</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C · Año 5 -->
+    <div class="year-card" id="c5">
+      <div class="year-header" onclick="tog('c5')">
+        <div class="year-left">
+          <div class="year-top"><div class="year-num" style="background:#1b4332">5</div><div class="year-name">Año 5 — ¡El cierre!</div></div>
+          <div class="pills">
+            <span class="pill" style="background:#1b433222;color:#34d399;border:1px solid #1b433255">Jueves</span>
+            <span class="pill" style="background:#1b433222;color:#34d399;border:1px solid #1b433255">Viernes</span>
+          </div>
+          <div class="intensity"><span class="intensity-label">Carga:</span><div class="intensity-bar" style="color:#34d399"><div class="intensity-dot on"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div><div class="intensity-dot"></div></div><span style="font-size:11px;color:#34d399">Muy baja</span></div>
+        </div>
+        <div class="year-right">
+          <div class="year-count" style="color:#34d399">6 materias</div>
+          <div class="year-sublabel">2 días / semana</div>
+          <div class="chevron" id="ch-c5">▼</div>
+        </div>
+      </div>
+      <div class="subjects-panel" id="sp-c5">
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('c5','list')">📋 Por materia</button>
+          <button class="view-btn" onclick="setView('c5','day')">📅 Por día</button>
+        </div>
+        <div class="list-view active" id="lv-c5">
+          <div class="year-note" style="background:#1b433212;border:1px solid #1b433230">🎓 Solo 2 noches por semana. Jueves cierra el 3° año, Viernes cierra el 2° año y los EDI.</div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Deontología y Ética Profesional</span></div><div class="s-info">Pellegrini Fernando &nbsp;·&nbsp; Jueves 18–19hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Derecho a la Información</span></div><div class="s-info">Loviscek Sofía &nbsp;·&nbsp; Jueves 19–20hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">Investigación Periodística</span></div><div class="s-info">Castellano Santiago &nbsp;·&nbsp; Jueves 20–22hs</div><div class="tags"><span class="t-pre">🔓 Lenguaje AV ✓ + Teorías II ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">Análisis del Discurso</span></div><div class="s-info">Grosso Emiliano &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-pre">🔓 Semiótica ✓</span></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#1e3a8a">2° año</span><span class="s-name">EDI (Espacio de Definición Institucional)</span></div><div class="s-info">Loviscek Sofía &nbsp;·&nbsp; Viernes 20–22hs</div><div class="tags"></div></div>
+          <div class="subject"><div class="subject-top"><span class="s-badge" style="background:#4a1d96">3° año</span><span class="s-name">EDI: Locución</span></div><div class="s-info">Correa Alejandro &nbsp;·&nbsp; Viernes 18–20hs</div><div class="tags"><span class="t-warn">⚠ Mismo horario que Análisis del Discurso — una debe ir al Año 4</span></div></div>
+        </div>
+        <div class="day-view" id="dv-c5">
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f59e0b"></div><div class="day-name">Jueves</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–19hs</div><div class="ds-info"><div class="ds-name">Deontología y Ética Profesional</div><div class="ds-prof">Pellegrini Fernando</div></div></div><div class="day-subject"><div class="ds-time">19–20hs</div><div class="ds-info"><div class="ds-name">Derecho a la Información</div><div class="ds-prof">Loviscek Sofía</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">Investigación Periodística</div><div class="ds-prof">Castellano Santiago</div></div></div></div></div>
+          <div class="day-block"><div class="day-header"><div class="day-dot" style="background:#f43f5e"></div><div class="day-name">Viernes</div><div class="day-range">18–22hs</div></div><div class="day-subjects"><div class="day-subject"><div class="ds-time">18–20hs</div><div class="ds-info"><div class="ds-name">Análisis del Discurso</div><div class="ds-prof">Grosso Emiliano</div></div></div><div class="day-subject"><div class="ds-time">20–22hs</div><div class="ds-info"><div class="ds-name">EDI</div><div class="ds-prof">Loviscek Sofía</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>Resumen Plan C — 5 años</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Año</th><th>Días</th><th>Materias</th><th>Intensidad</th></tr></thead><tbody>
+        <tr><td style="color:#60a5fa;font-weight:700">Año 1</td><td style="color:#8890b0">Lun, Mar, Jue (3 días)</td><td style="color:#60a5fa;font-weight:700">4</td><td style="color:#34d399">Baja</td></tr>
+        <tr><td style="color:#a78bfa;font-weight:700">Año 2</td><td style="color:#8890b0">Lun, Mié, Vie (3 días)</td><td style="color:#a78bfa;font-weight:700">5</td><td style="color:#a78bfa">Media</td></tr>
+        <tr><td style="color:#34d399;font-weight:700">Año 3</td><td style="color:#8890b0">Mar, Mié, Jue (3 días)</td><td style="color:#34d399;font-weight:700">5</td><td style="color:#fbbf24">Alta</td></tr>
+        <tr><td style="color:#fbbf24;font-weight:700">Año 4</td><td style="color:#8890b0">Lun, Mar, Mié (3 días)</td><td style="color:#fbbf24;font-weight:700">5</td><td style="color:#fbbf24">Alta (Práctica III)</td></tr>
+        <tr><td style="color:#34d399;font-weight:700">Año 5</td><td style="color:#8890b0">Jue, Vie (2 días)</td><td style="color:#34d399;font-weight:700">6</td><td style="color:#34d399">Muy baja</td></tr>
+        <tr class="tr-total"><td>TOTAL</td><td>Máx. 3 días/semana</td><td style="color:#818cf8">23 materias</td><td>—</td></tr>
+      </tbody></table></div>
+      <div class="warning-box"><strong>💡 Notas del Plan C</strong><br>• Nunca más de 3 días por semana. Ideal para quienes trabajan full time o tienen muchas responsabilidades fuera del estudio.<br>• EDI Locución (Vie 18-20) y Análisis del Discurso (Vie 18-20) tienen el mismo horario — una debe moverse al Año 4.</div>
+    </div>
+  </div><!-- /plan-c -->
+
+</div><!-- /answer-wrap -->
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const btn = document.getElementById('themeBtn');
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    btn.innerHTML = isDark
+      ? '<span class="t-icon">🌙</span><span class="t-label">Modo oscuro</span>'
+      : '<span class="t-icon">☀️</span><span class="t-label">Modo claro</span>';
+  }
+
+  function switchPlan(plan) {
+    document.querySelectorAll('.plan-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('plan-' + plan).classList.add('active');
+    const idx = plan === 'a' ? 0 : plan === 'b' ? 1 : 2;
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+  }
+
+  function tog(id) {
+    const sp = document.getElementById('sp-' + id);
+    const ch = document.getElementById('ch-' + id);
+    const isOpen = sp.style.display === 'block';
+    sp.style.display = isOpen ? 'none' : 'block';
+    ch.textContent = isOpen ? '▼' : '▲';
+  }
+
+  function setView(id, view) {
+    const lv = document.getElementById('lv-' + id);
+    const dv = document.getElementById('dv-' + id);
+    const btns = document.querySelectorAll(`#sp-${id} .view-btn`);
+    if (view === 'list') {
+      lv.classList.add('active'); lv.style.display = 'block';
+      dv.classList.remove('active'); dv.style.display = 'none';
+      btns[0].classList.add('active'); btns[1].classList.remove('active');
+    } else {
+      dv.classList.add('active'); dv.style.display = 'block';
+      lv.classList.remove('active'); lv.style.display = 'none';
+      btns[1].classList.add('active'); btns[0].classList.remove('active');
+    }
+  }
+</script>
+</body>
+</html>
